@@ -37,7 +37,7 @@ In this project I aim to:
 Planned structure:
 
 ```text
-ml-tabular-project/
+credit-card-fraud-detection/
 ├── data/              # Raw data (not committed if large)
 ├── notebooks/
 │   ├── 01_baseline.ipynb   # First baseline model
@@ -45,14 +45,15 @@ ml-tabular-project/
 ├── src/               # Python modules (to be filled in later)
 ├── README.md
 └── requirements.txt   # Project dependencies (to be added)
+```
 
 ## Current Progress (Day 4 - Week 1)
 
 ### Dataset Statistics
 
-- **Total transactions**: 284,807 [web:14][web:15]
-- **Fraud cases (Class 1)**: 492 (0.17%) [web:14][web:15]
-- **Non-fraud cases (Class 0)**: 284,315 (99.83%) [web:14][web:15]
+- **Total transactions**: 284,807
+- **Fraud cases (Class 1)**: 492 (0.17%)
+- **Non-fraud cases (Class 0)**: 284,315 (99.83%)
 - **Key challenge**: The dataset is extremely imbalanced; fraud is very rare.
 
 ### Baseline Model Results
@@ -67,64 +68,65 @@ ml-tabular-project/
 - Overall Accuracy: **99.92%** (≈ 0.9992)
 
 **Key insight**:  
-Accuracy is very high mainly because 99.83% of transactions are non-fraud, so accuracy is **misleading** for this imbalanced problem. The main issue is **recall**: the model still **misses about 37% of fraud cases**, which is risky in a real fraud detection system. [web:17][web:21]
+Accuracy is very high mainly because 99.83% of transactions are non-fraud, so accuracy is **misleading** for this imbalanced problem. The main issue is **recall**: the model still **misses about 37% of fraud cases**, which is risky in a real fraud detection system.
 
 ### EDA Key Findings
 
 1. **Class imbalance**  
-   - Only 0.17% of transactions are fraud (492 out of 284,807). [web:14][web:15]
-   - Most models will default to predicting “non-fraud”, so special techniques are needed (class weighting, resampling, etc.). [web:17][web:21]
+   - Only 0.17% of transactions are fraud (492 out of 284,807).
+   - Most models will default to predicting “non-fraud”, so special techniques are needed (class weighting, resampling, etc.).
 
 2. **Amount & Time**  
-   - Very weak linear correlation with fraud (near zero), so they cannot separate fraud vs non-fraud on their own. [web:21]
+   - Very weak linear correlation with fraud (near zero), so they cannot separate fraud vs non-fraud on their own.
    - Fraud transactions appear over a similar amount range as legitimate ones (no simple “high amount = fraud” rule).
 
 3. **V features (PCA-transformed)**  
    - Several V features show clear separation between fraud and non-fraud in histograms.
    - **V14, V12, V17** show strong differences in distribution between Class 0 and Class 1.
    - **V10, V4, V16** show some separation but are weaker.
-   - These features are likely to be very important for modeling. [web:21]
+   - These features are likely to be very important for modeling.
 
 4. **Correlation insights**  
-   - V14 has a moderate (negative) correlation with Class, confirming it as a strong predictor. [web:21]
+   - V14 has a moderate (negative) correlation with Class, confirming it as a strong predictor.
    - V12 and V17 also show noticeable correlation with Class.
-   - Amount has very weak correlation with Class, matching the earlier EDA finding. [web:21]
+   - Amount has very weak correlation with Class, matching the earlier EDA finding.
 
 ### Next Steps (Days 5–7)
 
 - Implement class imbalance handling:
   - Try class weighting in Logistic Regression.
-  - Experiment with SMOTE (oversampling) and undersampling the majority class. [web:17][web:22]
+  - Experiment with SMOTE (oversampling) and undersampling the majority class.
 - Train more powerful models:
-  - Random Forest, XGBoost, and compare them with the baseline logistic regression. [web:21]
+  - Random Forest, XGBoost, and compare them with the baseline logistic regression.
 - Use EDA insights:
   - Focus on strong features such as V14, V12, V17 (and possibly V10, V16) in feature engineering.
 - **Target for Week 2**:
   - Recall > 75% for fraud, while keeping precision > 80%.
 
-\#\#\ Model\ Performance\ Evolution\
-\
-\|\ Model\ \|\ Precision\ \(Fraud\)\ \|\ Recall\ \(Fraud\)\ \|\ F1\ \(Fraud\)\ \|\ ROC‑AUC\ \|\
-\|-------\|-------------------\|----------------\|------------\|---------\|\
-\|\ Tuned\ RF\ Baseline\ \|\ 0.8791\ \|\ 0.8163\ \|\ \*\*0.8466\*\*\ \|\ 0.96\ \|\
-\|\ \*\*Final\ Pipeline\*\*\ \|\ \*\*0.8791\*\*\ \|\ \*\*0.8163\*\*\ \|\ \*\*0.8466\*\*\ \|\ \*\*0.96\*\*\ \|\
-\
-\#\#\#\ Best\ Model\:\ Random\ Forest\ Pipeline\
-\*\*F1\ Score\ \(Fraud\)\*\*\:\ \*\*0.8466\*\*\
-\
-\*\*Top\ Features\ \(from\ importance\)\*\*\:\
--\ V14\ \(0.18\)\
--\ V10\ \(0.11\)\ \
--\ V4\ \(0.10\)\
--\ V12\ \(0.09\)\
-\
-\*\*Engineered\ Features\ Added\*\*\:\
--\ \`Amount_log\`\
--\ \`Transaction_hour\`\
--\ \`V14_V12_ratio\`\
--\ \`V14_V17_interaction\`\
-\
-\*\*Model\ saved\*\*\:\ \`models/fraud_detection_pipeline.pkl\`\ \ \
-\*\*Ready\ for\ API\ deployment\!\*\*\ 🚀\
-\
+## Model Performance Evolution
 
+
+| Model | Precision (Fraud) | Recall (Fraud) | F1 (Fraud) | ROC‑AUC |
+|-------|-------------------|----------------|------------|---------|
+| Tuned RF Baseline | 0.8791 | 0.8163 | **0.8466** | 0.96 |
+| **Final Pipeline** | **0.8791** | **0.8163** | **0.8466** | **0.96** |
+
+### Best Model: Random Forest Pipeline
+
+**F1 Score (Fraud)**: **0.8466**
+
+**Top Features (from importance)**:
+- V14 (0.18)
+- V10 (0.11)
+- V4 (0.10)
+- V12 (0.09)
+
+**Engineered Features Added**:
+- `Amount_log`
+- `Transaction_hour`
+- `V14_V12_ratio`
+- `V14_V17_interaction`
+
+**Model saved**: `models/fraud_detection_pipeline.pkl`
+
+**Ready for API deployment!** 🚀
